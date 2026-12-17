@@ -2,7 +2,7 @@ import { stripIndents } from 'common-tags';
 import { Change, diffChars } from 'diff';
 import {
   ActionRowBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder,
-  Events, Message, PartialMessage
+  Events, Message
 } from 'discord.js';
 import { eq } from 'drizzle-orm';
 import * as schema from '../../db/schema.js';
@@ -11,11 +11,11 @@ import { EventHandler, Images, baseEmbed, database } from '../../lib/config.js';
 import { channelIgnoresEvents, storeAttachments } from '../../lib/utilities.js';
 
 class MessageUpdateHandler extends EventHandler {
-  oldMessage: Message | PartialMessage;
+  oldMessage: Message<true>;
 
-  newMessage: Message | PartialMessage;
+  newMessage: Message<true>;
 
-  constructor(oldMessage: Message | PartialMessage, newMessage: Message | PartialMessage) {
+  constructor(oldMessage: Message<true>, newMessage: Message<true>) {
     super();
     this.oldMessage = oldMessage;
     this.newMessage = newMessage;
@@ -24,7 +24,7 @@ class MessageUpdateHandler extends EventHandler {
   async handle() {
     const { guildId, channelId, author } = this.newMessage;
     const channelHasEventsIgnored = await channelIgnoresEvents(guildId, channelId);
-    if (author?.bot || channelHasEventsIgnored) return;
+    if (author.bot || channelHasEventsIgnored) return;
 
     this.logEditedMessage();
     this.logRemovedMessageAttachment();
@@ -56,8 +56,8 @@ class MessageUpdateHandler extends EventHandler {
   }
 
   private async logEditedMessage() {
-    const oldContent = this.oldMessage.content ?? '';
-    const newContent = this.newMessage.content ?? '';
+    const oldContent = this.oldMessage.content;
+    const newContent = this.newMessage.content;
     if (oldContent === newContent) return;
 
     const contentDifference = diffChars(oldContent, newContent);
@@ -93,8 +93,8 @@ class MessageUpdateHandler extends EventHandler {
           ${newContentFormatted.join('')}`
       )
       .setFooter({
-        text: `@${this.newMessage.author?.username} • User ID: ${this.newMessage.author?.id}`,
-        iconURL: this.newMessage.author?.displayAvatarURL(),
+        text: `@${this.newMessage.author.username} • User ID: ${this.newMessage.author.id}`,
+        iconURL: this.newMessage.author.displayAvatarURL(),
       })
       .setTimestamp();
 
@@ -106,7 +106,7 @@ class MessageUpdateHandler extends EventHandler {
     );
 
     const watchlist = await this.fetchWatchlist();
-    const userOnWatchlist = watchlist.map((note) => note.watchedID).includes(this.newMessage.author?.id ?? '');
+    const userOnWatchlist = watchlist.map((note) => note.watchedID).includes(this.newMessage.author.id);
     if (userOnWatchlist) embed.setThumbnail(Images.WatchedUser);
 
     super.logChannel.send({ embeds: [embed], components: [jumpButton] });
@@ -114,25 +114,24 @@ class MessageUpdateHandler extends EventHandler {
 
   private async logRemovedMessageAttachment() {
     if (this.oldMessage.attachments.size === this.newMessage.attachments.size) return;
-    const embeddableContentTypes = ['image/png', 'image/gif', 'image/webp', 'image/jpeg'];
-    const removedAttachment = this.oldMessage.attachments.difference(this.newMessage.attachments);
+    const embeddable = /^image\/(png|jpe?g|gif|webp)\b/;
 
-    const storedAttachment = (await storeAttachments(removedAttachment)).at(0);
+    const storedAttachment = (await storeAttachments(this.oldMessage))[0];
 
     const embed = new EmbedBuilder(baseEmbed)
       .setTitle(`Message Attachment Removed in ${this.newMessage.channel}`)
       .setDescription(stripIndents
         `### Attachment
-        ${storedAttachment?.maskedLink}`
+        ${storedAttachment.maskedLink}`
       )
       .setFooter({
-        text: `@${this.newMessage.author?.username} • Author ID: ${this.newMessage.author?.id}`,
-        iconURL: this.newMessage.author?.displayAvatarURL(),
+        text: `@${this.newMessage.author.username} • Author ID: ${this.newMessage.author.id}`,
+        iconURL: this.newMessage.author.displayAvatarURL(),
       })
       .setTimestamp();
 
-    if (storedAttachment?.link !== '' && embeddableContentTypes.includes(storedAttachment?.type ?? '')) {
-      embed.setImage(storedAttachment?.link ?? '');
+    if (storedAttachment.link !== '' && embeddable.test(storedAttachment.type)) {
+      embed.setImage(storedAttachment.link);
     }
 
     const jumpButton = new ActionRowBuilder<ButtonBuilder>().addComponents(
@@ -143,7 +142,7 @@ class MessageUpdateHandler extends EventHandler {
     );
 
     const watchlist = await this.fetchWatchlist();
-    const userOnWatchlist = watchlist.map((note) => note.watchedID).includes(this.newMessage.author?.id ?? '');
+    const userOnWatchlist = watchlist.map((note) => note.watchedID).includes(this.newMessage.author.id);
     if (userOnWatchlist) embed.setThumbnail(Images.WatchedUser);
 
     super.logChannel.send({ embeds: [embed], components: [jumpButton] });
@@ -161,5 +160,6 @@ class MessageUpdateHandler extends EventHandler {
 }
 
 client.on(Events.MessageUpdate, (oldMessage, newMessage) => {
+  if (!(oldMessage.inGuild() && newMessage.inGuild())) return;
   new MessageUpdateHandler(oldMessage, newMessage).handle();
 });

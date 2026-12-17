@@ -1,9 +1,7 @@
 import { createHash } from 'crypto';
 import {
-  Attachment,
-  Collection,
-  Message,
-  inlineCode
+  inlineCode,
+  Message
 } from 'discord.js';
 import { eq } from 'drizzle-orm';
 import * as schema from '../db/schema.js';
@@ -24,41 +22,48 @@ export function styleLog(message: string, positive: boolean, filename: string, .
  * @param attachments The Discord.JS Collection of attachments to store
  * @returns Array of objects containg each attachment's link, masked link and type
  */
-export async function storeAttachments(attachments: Collection<string, Attachment>) {
+export async function storeAttachments(message: Message) {
   const mediaStoreChannel = await guild.channels.fetch(ChannelIDs.MediaStore);
   if (!mediaStoreChannel?.isSendable()) return [];
 
+
   const storedAttachments: Array<{ link: string, maskedLink: string, type: string; }> = [];
-  const maxAttachmentSize = 15_000_000;
+  const maxAttachmentSize = 15 * 1024 * 1024;
 
   const storedPromiseMessages: Array<Promise<undefined | Message>> = [];
-  attachments.forEach((attachment) => {
-    if (attachment !== undefined) {
-      if (attachment.size >= maxAttachmentSize) {
-        storedAttachments.push({
-          link: '',
-          maskedLink: `${inlineCode(attachment.name)} [No link, size >${Math.round(maxAttachmentSize / 1_000_000)}MB]`,
-          type: attachment.contentType ?? '',
-        });
-      } else {
-        storedPromiseMessages.push(mediaStoreChannel.send({ files: [{ attachment: attachment.url }] }));
-      }
+  message.attachments.forEach((attachment) => {
+    if (!attachment) return;
+
+    if (attachment.size >= maxAttachmentSize) {
+      storedAttachments.push({
+        link: '',
+        maskedLink: `${inlineCode(attachment.name)} [No link, size >${Math.round(maxAttachmentSize / (1024 * 1024))}MB]`,
+        type: attachment.contentType ?? '',
+      });
+
+      return;
     }
+
+    storedPromiseMessages.push(
+      mediaStoreChannel.send({
+        content: `Posted By ${message.author} (@${message.author?.username}) In ${message.channel}`,
+        files: [{ attachment: attachment.url }]
+      })
+    );
   });
 
   const storedMessages = await Promise.all(storedPromiseMessages);
   storedMessages.forEach((message) => {
-    if (message !== undefined) {
-      const storedAttachment = message.attachments.at(0);
+    if (!message) return;
 
-      if (storedAttachment !== undefined) {
-        storedAttachments.push({
-          link: storedAttachment.url,
-          maskedLink: `[${storedAttachment.name}](${storedAttachment.url})`,
-          type: storedAttachment.contentType ?? 'N/A',
-        });
-      }
-    }
+    const storedAttachment = message.attachments.at(0);
+    if (!storedAttachment) return;
+
+    storedAttachments.push({
+      link: storedAttachment.url,
+      maskedLink: `[${storedAttachment.name}](${storedAttachment.url})`,
+      type: storedAttachment.contentType ?? 'N/A',
+    });
   });
 
   return storedAttachments;

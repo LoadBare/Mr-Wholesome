@@ -7,7 +7,7 @@ export const client = new Client({
   intents: [Guilds, GuildMembers, GuildMessages, MessageContent, GuildModeration],
   presence: {
     activities: [{
-      name: 'over The Akialytes',
+      name: 'Watching over The Akialytes',
       type: ActivityType.Watching,
     }],
   },
