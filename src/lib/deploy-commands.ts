@@ -1,10 +1,10 @@
-import { ApplicationCommandType, ChannelType, ContextMenuCommandBuilder, PermissionFlagsBits, REST, Routes, SlashCommandBuilder } from 'discord.js';
+import { ApplicationCommandType, ChannelType, ContextMenuCommandBuilder, InteractionContextType, PermissionFlagsBits, REST, Routes, SlashCommandBuilder } from 'discord.js';
 
 const commands = [
   new SlashCommandBuilder()
     .setName('ping')
     .setDescription('View Mr Wholesome\'s ping')
-    .setDMPermission(false),
+    .setContexts([InteractionContextType.Guild]),
 
   new SlashCommandBuilder()
     .setName('8ball')
@@ -15,7 +15,7 @@ const commands = [
       .setRequired(true)
       .setMinLength(1)
       .setMaxLength(128))
-    .setDMPermission(false),
+    .setContexts([InteractionContextType.Guild]),
 
   new SlashCommandBuilder()
     .setName('birthday')
@@ -56,27 +56,27 @@ const commands = [
         .setMinValue(2)
         .setMaxValue(30)
         .setRequired(false)))
-    .setDMPermission(false),
+    .setContexts([InteractionContextType.Guild]),
 
   new SlashCommandBuilder()
     .setName('cat')
     .setDescription('Post a random cat image')
-    .setDMPermission(false),
+    .setContexts([InteractionContextType.Guild]),
 
   new SlashCommandBuilder()
     .setName('dog')
     .setDescription('Post a random dog image')
-    .setDMPermission(false),
+    .setContexts([InteractionContextType.Guild]),
 
   new SlashCommandBuilder()
     .setName('fox')
     .setDescription('Post a random fox image')
-    .setDMPermission(false),
+    .setContexts([InteractionContextType.Guild]),
 
   new SlashCommandBuilder()
     .setName('reading')
     .setDescription('View your reading for the day')
-    .setDMPermission(false),
+    .setContexts([InteractionContextType.Guild]),
 
   new SlashCommandBuilder()
     .setName('ban')
@@ -103,7 +103,7 @@ const commands = [
       .setDescription('Should the user be notified via DMs that they were banned?')
       .setRequired(true))
     .setDefaultMemberPermissions(PermissionFlagsBits.BanMembers)
-    .setDMPermission(false),
+    .setContexts([InteractionContextType.Guild]),
 
   new SlashCommandBuilder()
     .setName('view')
@@ -130,7 +130,7 @@ const commands = [
         .setDescription('The @mention, User ID or Note ID to view')
         .setRequired(false)))
     .setDefaultMemberPermissions(PermissionFlagsBits.BanMembers)
-    .setDMPermission(false),
+    .setContexts([InteractionContextType.Guild]),
 
   new SlashCommandBuilder()
     .setName('unban')
@@ -140,7 +140,7 @@ const commands = [
       .setDescription('The ID of the user to unban')
       .setRequired(true))
     .setDefaultMemberPermissions(PermissionFlagsBits.BanMembers)
-    .setDMPermission(false),
+    .setContexts([InteractionContextType.Guild]),
 
   new SlashCommandBuilder()
     .setName('warn')
@@ -154,7 +154,7 @@ const commands = [
       .setDescription('Should the user be notified via DMs that they were warned?')
       .setRequired(true))
     .setDefaultMemberPermissions(PermissionFlagsBits.KickMembers)
-    .setDMPermission(false),
+    .setContexts([InteractionContextType.Guild]),
 
   new SlashCommandBuilder()
     .setName('unwarn')
@@ -164,12 +164,12 @@ const commands = [
       .setDescription('The ID of the warning to remove')
       .setRequired(true))
     .setDefaultMemberPermissions(PermissionFlagsBits.KickMembers)
-    .setDMPermission(false),
+    .setContexts([InteractionContextType.Guild]),
 
   new SlashCommandBuilder()
     .setName('rank')
     .setDescription('View your server rank')
-    .setDMPermission(false),
+    .setContexts([InteractionContextType.Guild]),
 
   new SlashCommandBuilder()
     .setName('leaderboard')
@@ -179,7 +179,7 @@ const commands = [
       .setDescription('The page number of the leaderboard to view')
       .setMinValue(1)
       .setRequired(false))
-    .setDMPermission(false),
+    .setContexts([InteractionContextType.Guild]),
 
   new SlashCommandBuilder()
     .setName('ticket-panel')
@@ -223,7 +223,7 @@ const commands = [
         .addChannelTypes(ChannelType.GuildText)
         .setRequired(true)))
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageChannels)
-    .setDMPermission(false),
+    .setContexts([InteractionContextType.Guild]),
 
   new SlashCommandBuilder()
     .setName('ticket')
@@ -243,12 +243,12 @@ const commands = [
         .setDescription('The user to remove from the ticket')
         .setRequired(true)))
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageChannels)
-    .setDMPermission(false),
+    .setContexts([InteractionContextType.Guild]),
 
   new SlashCommandBuilder()
     .setName('writing')
     .setDescription('View your message statistics on the server')
-    .setDMPermission(false),
+    .setContexts([InteractionContextType.Guild]),
 
   new SlashCommandBuilder()
     .setName('watchlist')
@@ -268,23 +268,23 @@ const commands = [
         .setDescription('The id of the note to delete')
         .setRequired(true)))
     .setDefaultMemberPermissions(PermissionFlagsBits.KickMembers)
-    .setDMPermission(false),
+    .setContexts([InteractionContextType.Guild]),
 
   new SlashCommandBuilder()
     .setName('help')
     .setDescription('View a list of all available commands')
-    .setDMPermission(false),
+    .setContexts([InteractionContextType.Guild]),
 
   new SlashCommandBuilder()
     .setName('sno')
     .setDescription('SNO!')
-    .setDMPermission(false),
+    .setContexts([InteractionContextType.Guild]),
 
   new SlashCommandBuilder()
     .setName('xp')
     .setDescription('"/xp" command')
     .setDefaultMemberPermissions(PermissionFlagsBits.BanMembers)
-    .setDMPermission(false)
+    .setContexts([InteractionContextType.Guild])
     .addSubcommandGroup(subcommandGroup => subcommandGroup
       .setName('channels')
       .setDescription('"/xp channels" subcommand group')
@@ -362,11 +362,16 @@ const commands = [
       )
     ),
 
+  new SlashCommandBuilder()
+    .setName('anonymous-message')
+    .setDescription('Send an anonymous message to the mod team.')
+    .setContexts([InteractionContextType.Guild]),
+
   new ContextMenuCommandBuilder()
     .setName('Ban User')
     .setType(ApplicationCommandType.User)
     .setDefaultMemberPermissions(PermissionFlagsBits.BanMembers)
-    .setDMPermission(false)
+    .setContexts([InteractionContextType.Guild])
 ].map((command) => command.toJSON());
 
 const rest = new REST({ version: '9' }).setToken(process.env.TOKEN ?? '');

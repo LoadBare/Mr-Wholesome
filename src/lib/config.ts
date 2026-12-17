@@ -1,4 +1,4 @@
-import { ButtonInteraction, ChatInputCommandInteraction, ColorResolvable, Colors, EmbedBuilder, escapeMarkdown, Guild, ModalSubmitInteraction, TextChannel } from 'discord.js';
+import { ButtonInteraction, ChatInputCommandInteraction, ColorResolvable, Colors, EmbedBuilder, escapeMarkdown, Guild, ModalSubmitInteraction, TextChannel, User } from 'discord.js';
 import { drizzle } from 'drizzle-orm/node-sqlite';
 import { client } from '../index.js';
 import { styleLog } from './utilities.js';
@@ -40,6 +40,7 @@ export const ChannelIDs = {
   ComfyVibes: process.env.COMFY_VIBES_CHANNEL_ID ?? '',
   BotSpam: process.env.BOT_SPAM_CHANNEL_ID ?? '',
   ModerationLogs: process.env.MODERATION_LOGS_CHANNEL_ID ?? '',
+  AnonymousMessages: process.env.ANONYMOUS_MESSAGES_CHANNEL_ID ?? '',
   LevelUp: process.env.LEVEL_UP_CHANNEL_ID ?? '',
   IRLStuff: process.env.IRL_STUFF_CHANNEL_ID ?? '',
   MediaStore: process.env.MEDIA_STORE_CHANNEL_ID ?? ''
@@ -94,4 +95,13 @@ export abstract class BaseInteractionHandler {
     }
   }
 
+  protected async messageUser(user: User, content: string, colour: ColorResolvable) {
+    const messageEmbed = new EmbedBuilder()
+      .setDescription(content)
+      .setTimestamp()
+      .setColor(colour);
+
+    const message = await user.send({ embeds: [messageEmbed] }).catch(() => false);
+    return message;
+  }
 }

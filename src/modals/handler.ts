@@ -1,4 +1,4 @@
-import { ColorResolvable, EmbedBuilder, ModalSubmitInteraction, User } from "discord.js";
+import { EmbedBuilder, ModalSubmitInteraction } from "discord.js";
 import { BaseInteractionHandler, EmbedColours } from "../lib/config.js";
 
 export abstract class ModalHandler extends BaseInteractionHandler {
@@ -18,15 +18,5 @@ export abstract class ModalHandler extends BaseInteractionHandler {
 
     if (this.interaction.replied) await this.interaction.editReply({ embeds: [errorEmbed] });
     else await this.interaction.reply({ embeds: [errorEmbed] });
-  }
-
-  protected async messageUser(user: User, content: string, colour: ColorResolvable) {
-    const messageEmbed = new EmbedBuilder()
-      .setDescription(content)
-      .setTimestamp()
-      .setColor(colour);
-
-    const message = await user.send({ embeds: [messageEmbed] }).catch(() => false);
-    return message;
   }
 }

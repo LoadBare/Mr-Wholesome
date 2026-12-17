@@ -82,3 +82,24 @@ export const memberStats = sqliteTable('memberStats', {
 }, (t) => [
     primaryKey({ columns: [t.userID, t.guildID] })
 ]);
+
+// --- ANONYMOUS MESSAGE MODELS --- //
+export const anonymousMessages = sqliteTable('anonymousMessages', {
+    date: text().primaryKey(),
+    guildID: text().notNull(),
+    authorID: text().notNull(),
+    channelID: text().notNull(),
+    messageID: text().notNull(),
+    content: text().notNull()
+});
+
+export const anonymousMessageStatus = sqliteTable('anonymousMessageStatus', {
+    userID: text().notNull(),
+    guildID: text().notNull(),
+    warnedDate: text(),
+    warnedByID: text(),
+    bannedDate: text(),
+    bannedByID: text()
+}, (t) => [
+    primaryKey({ columns: [t.userID, t.guildID] })
+]);

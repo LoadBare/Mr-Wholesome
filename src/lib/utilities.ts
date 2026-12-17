@@ -134,6 +134,10 @@ export function getRandomIntegerFromSeed(seed: string, min: number, max: number)
   return randomNumber;
 }
 
+export function formatShortDate(date: Date | number) {
+  return new Intl.DateTimeFormat('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }).format(date);
+}
+
 export function formatDate(day: number, month: number) {
   const months = [
     'January',

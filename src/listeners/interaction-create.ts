@@ -1,4 +1,5 @@
 import { Events, Interaction } from 'discord.js';
+import { anonymousMessageButtonsHandler } from '../buttons/anonymous-messages/handler.js';
 import { bansButtonsHandler } from '../buttons/bans/handler.js';
 import { leaderboardButtonsHandler } from '../buttons/leaderboard/handler.js';
 import { ticketButtonHandler } from '../buttons/tickets/handler.js';
@@ -18,6 +19,7 @@ import { WarnCommandHandler } from '../commands/moderation/warn.js';
 import { WatchlistCommandHandler } from '../commands/moderation/watchlist.js';
 import { LeaderboardCommandHandler } from '../commands/ranking/leaderboard.js';
 import { RankCommandHandler } from '../commands/ranking/rank.js';
+import { AnonymousMessageCommandHandler } from '../commands/utility/anonymous-message.js';
 import { BirthdayCommandHandler } from '../commands/utility/birthday.js';
 import { TicketPanelCommandHandler } from '../commands/utility/ticket-panel.js';
 import { TicketCommandHandler } from '../commands/utility/ticket.js';
@@ -70,6 +72,7 @@ class InteractionCreateHandler extends EventHandler {
     else if (cmd === 'rank') new RankCommandHandler(chatInputInteraction).handle();
 
     // Utility
+    else if (cmd === 'anonymous-message') new AnonymousMessageCommandHandler(chatInputInteraction).handle();
     else if (cmd === 'birthday') new BirthdayCommandHandler(chatInputInteraction).handle();
     else if (cmd === 'ticket-panel') new TicketPanelCommandHandler(chatInputInteraction).handle();
     else if (cmd === 'ticket') new TicketCommandHandler(chatInputInteraction).handle();
@@ -88,6 +91,7 @@ class InteractionCreateHandler extends EventHandler {
     if (customId.startsWith('ticket:')) new ticketButtonHandler(buttonInteraction).handle();
     else if (customId.startsWith('leaderboard:')) new leaderboardButtonsHandler(buttonInteraction).handle();
     else if (customId.startsWith('bans:')) new bansButtonsHandler(buttonInteraction).handle();
+    else if (customId.startsWith('anon:')) new anonymousMessageButtonsHandler(buttonInteraction).handle();
   }
 
   private async handleUserContextMenu() {
