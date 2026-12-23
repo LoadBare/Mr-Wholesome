@@ -5,7 +5,8 @@ import {
 import { eq } from 'drizzle-orm';
 import * as schema from '../../db/schema.js';
 import { client } from '../../index.js';
-import { Emotes, EventHandler, Images, baseEmbed, database, escapeAllFormatting } from '../../lib/config.js';
+import { EventHandler, Images, baseEmbed, database, escapeAllFormatting } from '../../lib/config.js';
+import { emotes } from '../../private/config.js';
 
 class GuildMemberUpdateHandler extends EventHandler {
   oldMember: GuildMember | PartialGuildMember;
@@ -76,8 +77,8 @@ class GuildMemberUpdateHandler extends EventHandler {
     rolesDifference.forEach((role) => {
       const roleWasRemoved = oldRoles.has(role.id);
 
-      if (roleWasRemoved) embedDescription.push(`${Emotes.Removed} ${role}`);
-      else embedDescription.push(`${Emotes.Added} ${role}`);
+      if (roleWasRemoved) embedDescription.push(`${emotes.removed} ${role}`);
+      else embedDescription.push(`${emotes.added} ${role}`);
     });
 
     const embed = new EmbedBuilder(baseEmbed)

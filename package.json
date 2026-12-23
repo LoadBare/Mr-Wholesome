@@ -1,6 +1,6 @@
 {
   "name": "mr-wholesome",
-  "version": "2.3.2",
+  "version": "2.3.3",
   "description": "A general purpose Discord bot created for The Akialytes Discord server.",
   "main": "dist/index.js",
   "repository": "https://github.com/LoadBare/Mr-Wholesome",
@@ -8,8 +8,7 @@
   "license": "MIT",
   "type": "module",
   "scripts": {
-    "start-dev": "npx tsx watch --env-file=.env.dev src/index.ts",
-    "deploy-commands": "npx tsx --env-file=.env.dev src/lib/deploy-commands.ts"
+    "start-dev": "npx tsx watch src/index.ts"
   },
   "dependencies": {
     "@napi-rs/canvas": "^0.1.100",

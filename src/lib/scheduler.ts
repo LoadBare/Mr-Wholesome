@@ -3,10 +3,17 @@ import { Cron } from "croner";
 import { GuildMember, TextChannel } from "discord.js";
 import { eq } from "drizzle-orm";
 import * as schema from "../db/schema.js";
-import { ChannelIDs, RoleIDs, UserIDs, database, guild } from "./config.js";
+import { client } from "../index.js";
+import { channelIDs, roleIDs, userIDs } from "../private/config.js";
+import { database } from "./config.js";
 import { formatDate, styleLog } from "./utilities.js";
 
 export default class Scheduler {
+  // The bot is only ever in one guild, and the scheduler starts after the guild has been cached
+  private get guild() {
+    return client.guilds.cache.first()!;
+  }
+
   start() {
     new Cron('0 0 0 * * *', () => this.birthdayScheduler()); // At 12:00 AM
   }
@@ -19,12 +26,12 @@ export default class Scheduler {
   private async postBirthdayMessage() {
     const birthdays = await this.fetchTodaysBirthdays();
     const birthdayMembers = birthdays
-      .map((birthday) => guild.members.cache.get(birthday.id))
+      .map((birthday) => this.guild.members.cache.get(birthday.id))
       .filter((member) => member instanceof GuildMember);
 
     if (birthdayMembers.length === 0) return;
 
-    const akialyne = guild.members.cache.get(UserIDs.Akialyne);
+    const akialyne = this.guild.members.cache.get(userIDs.akialyne);
     if (!akialyne) return styleLog('Error fetching Akialyne member!', false, 'scheduler.js');
 
     const birthdayMembersString = birthdayMembers.map((member) => {
@@ -40,21 +47,21 @@ export default class Scheduler {
       ${onlyAkiaBirthday ? `Please continue your day as normal!` : `Let's wish ${isAkiaBirthday ? `all *but ${akialyne}, since it is not her birthday,*` : `them`} a happy birthday 🥳`}
     `;
 
-    const birthdayChannel = guild.channels.cache.get(ChannelIDs.Birthday);
+    const birthdayChannel = this.guild.channels.cache.get(channelIDs.birthday);
     if (!(birthdayChannel instanceof TextChannel)) return styleLog('Error fetching birthday channel from cache!', false, 'scheduler.js');
     await birthdayChannel.send(birthdayMessage);
   }
 
   private async updateBirthdayRole() {
-    const birthdayRole = guild.roles.cache.get(RoleIDs.Birthday);
+    const birthdayRole = this.guild.roles.cache.get(roleIDs.birthday);
     if (!birthdayRole) return styleLog('Error fetching birthday role from cache!', false, 'scheduler.js');
 
-    const akialyne = guild.members.cache.get(UserIDs.Akialyne);
+    const akialyne = this.guild.members.cache.get(userIDs.akialyne);
     if (!akialyne) return styleLog('Error fetching Akialyne member!', false, 'scheduler.js');
 
     const birthdays = await this.fetchTodaysBirthdays();
     const birthdayMembers = birthdays
-      .map((birthday) => guild.members.cache.get(birthday.id))
+      .map((birthday) => this.guild.members.cache.get(birthday.id))
       .filter((member): member is GuildMember => member instanceof GuildMember);
 
     const nonBirthdayMembers = birthdayRole.members

@@ -2,7 +2,8 @@ import { Canvas, GlobalFonts, SKRSContext2D, loadImage } from "@napi-rs/canvas";
 import { AttachmentBuilder, ChatInputCommandInteraction } from "discord.js";
 import { desc, eq } from "drizzle-orm";
 import * as schema from "../../db/schema.js";
-import { ChannelIDs, database } from "../../lib/config.js";
+import { database } from "../../lib/config.js";
+import { channelIDs } from "../../private/config.js";
 import { xpRequiredForLevel } from "../../lib/ranking-handler.js";
 import { CommandHandler } from "../command.js";
 
@@ -20,7 +21,7 @@ export class RankCommandHandler extends CommandHandler {
   }
 
   async handle() {
-    const allowedChannelIDs = [ChannelIDs.BotSpam];
+    const allowedChannelIDs = [channelIDs.botSpam];
     if (!this.checkChannelEligibility(allowedChannelIDs)) return this.postChannelIneligibleMessage(allowedChannelIDs);
     await this.interaction.deferReply();
 

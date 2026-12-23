@@ -2,7 +2,8 @@ import { Canvas, GlobalFonts, loadImage, SKRSContext2D } from "@napi-rs/canvas";
 import { ActionRowBuilder, AttachmentBuilder, ButtonBuilder, ButtonInteraction, ButtonStyle, ChatInputCommandInteraction, EmbedBuilder, Guild } from "discord.js";
 import { desc, eq } from "drizzle-orm";
 import * as schema from "../../db/schema.js";
-import { baseEmbed, ChannelIDs, database } from "../../lib/config.js";
+import { baseEmbed, database } from "../../lib/config.js";
+import { channelIDs } from "../../private/config.js";
 import { CommandHandler } from "../command.js";
 
 export class LeaderboardCommandHandler extends CommandHandler {
@@ -15,7 +16,7 @@ export class LeaderboardCommandHandler extends CommandHandler {
   }
 
   async handle() {
-    const allowedChannelIDs = [ChannelIDs.BotSpam];
+    const allowedChannelIDs = [channelIDs.botSpam];
     if (!this.checkChannelEligibility(allowedChannelIDs)) return this.postChannelIneligibleMessage(allowedChannelIDs);
     await this.interaction.deferReply();
 

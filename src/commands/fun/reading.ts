@@ -1,6 +1,6 @@
 import { Canvas, Image, SKRSContext2D, createCanvas, loadImage } from '@napi-rs/canvas';
 import { AttachmentBuilder, ChatInputCommandInteraction } from 'discord.js';
-import { ChannelIDs, Emotes } from '../../lib/config.js';
+import { channelIDs, emotes } from '../../private/config.js';
 import { getRandomIntegerFromSeed, sleep } from '../../lib/utilities.js';
 import { CommandHandler } from '../command.js';
 
@@ -19,7 +19,7 @@ export class ReadingCommandHandler extends CommandHandler {
   }
 
   async handle() {
-    const allowedChannelIDs = [ChannelIDs.BotSpam];
+    const allowedChannelIDs = [channelIDs.botSpam];
     if (!this.checkChannelEligibility(allowedChannelIDs)) return this.postChannelIneligibleMessage(allowedChannelIDs);
     await this.interaction.deferReply();
 
@@ -27,13 +27,13 @@ export class ReadingCommandHandler extends CommandHandler {
     const attachment = await this.createUserReadingImage();
     const userName = this.interaction.user.displayName;
 
-    await this.interaction.editReply(`# Contacting spirits... ${Emotes.Ghost}`);
+    await this.interaction.editReply(`# Contacting spirits... ${emotes.ghost}`);
     await sleep(3000);
 
-    await this.interaction.editReply(`# Querying bird gods... ${Emotes.Bird}`);
+    await this.interaction.editReply(`# Querying bird gods... ${emotes.bird}`);
     await sleep(3000);
 
-    await this.interaction.editReply(`# Almost done, finalising results... ${Emotes.Chart}`);
+    await this.interaction.editReply(`# Almost done, finalising results... ${emotes.chart}`);
     await sleep(3000);
 
     await this.interaction.editReply({ content: `## Here is your ${cursed}reading for ${new Date().toDateString()}, ${userName}...`, files: [attachment] });

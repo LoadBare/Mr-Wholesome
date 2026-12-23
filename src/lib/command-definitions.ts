@@ -1,6 +1,6 @@
-import { ApplicationCommandType, ChannelType, ContextMenuCommandBuilder, InteractionContextType, PermissionFlagsBits, REST, Routes, SlashCommandBuilder } from 'discord.js';
+import { ApplicationCommandType, ChannelType, ContextMenuCommandBuilder, InteractionContextType, PermissionFlagsBits, SlashCommandBuilder } from 'discord.js';
 
-const commands = [
+export const commands = [
   new SlashCommandBuilder()
     .setName('ping')
     .setDescription('View Mr Wholesome\'s ping')
@@ -373,15 +373,3 @@ const commands = [
     .setDefaultMemberPermissions(PermissionFlagsBits.BanMembers)
     .setContexts([InteractionContextType.Guild])
 ].map((command) => command.toJSON());
-
-const rest = new REST({ version: '9' }).setToken(process.env.TOKEN ?? '');
-
-if (process.env.ENVIRONMENT === 'DEVELOPMENT') {
-  rest.put(Routes.applicationGuildCommands(process.env.BOT_ID ?? '', process.env.GUILD_ID ?? ''), { body: commands })
-    .then(() => console.log(`Locally registered ${commands.length} application commands!`))
-    .catch((e) => console.log('Error when locally registering application commands!', e));
-} else {
-  rest.put(Routes.applicationCommands(process.env.BOT_ID ?? ''), { body: commands })
-    .then(() => console.log(`Globally registered ${commands.length} application commands!`))
-    .catch((e) => console.log('Error when globally registering application commands!', e));
-}

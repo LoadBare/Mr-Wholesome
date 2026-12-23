@@ -1,10 +1,10 @@
 import { AttachmentBuilder } from "discord.js";
-import { ChannelIDs } from "../../lib/config.js";
+import { channelIDs } from "../../private/config.js";
 import { CommandHandler } from "../command.js";
 
 export class SnoCommandHandler extends CommandHandler {
   async handle() {
-    const allowedChannelIDs = [ChannelIDs.BotSpam, ChannelIDs.IRLStuff];
+    const allowedChannelIDs = [channelIDs.botSpam, channelIDs.irlStuff];
     if (!this.checkChannelEligibility(allowedChannelIDs)) return this.postChannelIneligibleMessage(allowedChannelIDs);
 
     await this.interaction.deferReply();

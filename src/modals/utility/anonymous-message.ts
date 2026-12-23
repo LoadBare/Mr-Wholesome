@@ -3,7 +3,8 @@ import { EmbedBuilder, ModalSubmitInteraction, TextChannel } from "discord.js";
 import { anonymousMessageButtons } from "../../buttons/anonymous-messages/components.js";
 import * as schema from "../../db/schema.js";
 import { client } from "../../index.js";
-import { baseEmbed, ChannelIDs, database, EmbedColours } from "../../lib/config.js";
+import { baseEmbed, database, EmbedColours } from "../../lib/config.js";
+import { channelIDs } from "../../private/config.js";
 import { styleLog } from "../../lib/utilities.js";
 import { ModalHandler } from "../handler.js";
 
@@ -32,7 +33,7 @@ export class AnonymousMessageModalHandler extends ModalHandler {
 
     if (status?.bannedDate) return this.handleError('You are no longer able to send anonymous messages in this server.');
 
-    const channel = await client.channels.fetch(ChannelIDs.AnonymousMessages).catch(() => null);
+    const channel = await client.channels.fetch(channelIDs.anonymous).catch(() => null);
     if (!channel || !(channel instanceof TextChannel)) {
       styleLog('Anonymous messages channel could not be fetched, check ANONYMOUS_MESSAGES_CHANNEL_ID.', false, 'anonymous-message.js');
       return this.handleError('Anonymous messages are not configured correctly, please let a moderator know.');

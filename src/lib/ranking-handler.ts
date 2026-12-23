@@ -3,7 +3,8 @@ import { ActionRowBuilder, ButtonBuilder, ButtonInteraction, ButtonStyle, Compon
 import { and, eq } from "drizzle-orm";
 import { ToggleLevelNotifButtonHandler } from "../buttons/ranking/toggle-level-notifs.js";
 import * as schema from "../db/schema.js";
-import { ChannelIDs, Emotes, baseEmbed, database, xpCooldownCache } from "./config.js";
+import { channelIDs, emotes } from "../private/config.js";
+import { baseEmbed, database, xpCooldownCache } from "./config.js";
 import { getRandomIntegerFromSeed, styleLog } from "./utilities.js";
 
 export default class RankingHandler {
@@ -50,7 +51,7 @@ export default class RankingHandler {
   }
 
   private async handleLevelUp(level: number, levelNotifs: boolean) {
-    const levelUpNotifChannel = await this.message.guild?.channels.fetch(ChannelIDs.LevelUp);
+    const levelUpNotifChannel = await this.message.guild?.channels.fetch(channelIDs.levelUp);
     if (!(levelUpNotifChannel instanceof TextChannel)) return;
 
     const content = levelNotifs ? `${this.message.author}` : undefined;
@@ -79,7 +80,7 @@ export default class RankingHandler {
       const clickFromOwner = i.user.id === this.message.author.id;
 
       if (!clickFromOwner) {
-        i.reply({ content: `This button is not for you ${Emotes.Bonque}`, flags: [MessageFlags.Ephemeral] });
+        i.reply({ content: `This button is not for you ${emotes.bonque}`, flags: [MessageFlags.Ephemeral] });
       }
 
       return clickFromOwner;

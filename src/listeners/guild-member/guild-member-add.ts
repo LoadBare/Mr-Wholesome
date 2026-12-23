@@ -3,7 +3,8 @@ import { EmbedBuilder, Events, GuildMember } from 'discord.js';
 import { eq } from 'drizzle-orm';
 import * as schema from '../../db/schema.js';
 import { client } from '../../index.js';
-import { EventHandler, Images, RoleIDs, baseEmbed, database } from '../../lib/config.js';
+import { EventHandler, Images, baseEmbed, database } from '../../lib/config.js';
+import { roleIDs } from '../../private/config.js';
 import { getRelativeTimeString, sleep, styleLog } from '../../lib/utilities.js';
 
 class GuildMemberAddHandler extends EventHandler {
@@ -54,7 +55,7 @@ class GuildMemberAddHandler extends EventHandler {
      */
     await sleep(1000);
 
-    await this.member.roles.add(RoleIDs.Akialyte)
+    await this.member.roles.add(roleIDs.akialyte)
       .then(() => styleLog(`Gave Akialyte role to ${this.member.displayName}!`, true, 'guild-member-add.js'))
       .catch((e) => styleLog(`Error giving Akialyte role to ${this.member.displayName}!`, false, 'guild-member-add.js', e));
   }

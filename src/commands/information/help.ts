@@ -1,10 +1,11 @@
 import { ApplicationCommandType, chatInputApplicationCommandMention, EmbedBuilder } from "discord.js";
-import { baseEmbed, ChannelIDs, Emotes } from "../../lib/config.js";
+import { baseEmbed } from "../../lib/config.js";
+import { channelIDs, emotes } from "../../private/config.js";
 import { CommandHandler } from "../command.js";
 
 export class HelpCommandHandler extends CommandHandler {
   async handle() {
-    const allowedChannelIDs = [ChannelIDs.BotSpam];
+    const allowedChannelIDs = [channelIDs.botSpam];
     if (!this.checkChannelEligibility(allowedChannelIDs)) return this.postChannelIneligibleMessage(allowedChannelIDs);
     await this.interaction.deferReply();
 
@@ -30,7 +31,7 @@ export class HelpCommandHandler extends CommandHandler {
       .setFields([
         { name: '🥳 Fun', value: funCommands.join(' ') },
         { name: '📖 Information', value: informationCommands.join(' ') },
-        { name: `${Emotes.Bonque} Moderation`, value: moderationCommands.join(' ') },
+        { name: `${emotes.bonque} Moderation`, value: moderationCommands.join(' ') },
         { name: '🏆 Ranking', value: rankingCommands.join(' ') },
         { name: '⚙️ Utility', value: utilityCommands.join(' ') }
       ])
@@ -40,9 +41,7 @@ export class HelpCommandHandler extends CommandHandler {
   }
 
   private async fetchSlashCommands() {
-    const botEnvironment = process.env.ENVIRONMENT ?? '';
-
-    if (botEnvironment === 'DEVELOPMENT') {
+    if (process.env.NODE_ENV !== 'production') {
       const guildCommands = await this.guild.commands.fetch();
       return guildCommands;
     } else {

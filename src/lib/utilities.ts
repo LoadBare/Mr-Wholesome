@@ -5,7 +5,8 @@ import {
 } from 'discord.js';
 import { eq } from 'drizzle-orm';
 import * as schema from '../db/schema.js';
-import { ChannelIDs, database, guild } from './config.js';
+import { channelIDs } from '../private/config.js';
+import { database } from './config.js';
 
 /**
  * Logs a stylised message to the console.
@@ -23,9 +24,8 @@ export function styleLog(message: string, positive: boolean, filename: string, .
  * @returns Array of objects containg each attachment's link, masked link and type
  */
 export async function storeAttachments(message: Message) {
-  const mediaStoreChannel = await guild.channels.fetch(ChannelIDs.MediaStore);
+  const mediaStoreChannel = await message.client.channels.fetch(channelIDs.media);
   if (!mediaStoreChannel?.isSendable()) return [];
-
 
   const storedAttachments: Array<{ link: string, maskedLink: string, type: string; }> = [];
   const maxAttachmentSize = 15 * 1024 * 1024;

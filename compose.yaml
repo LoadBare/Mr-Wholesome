@@ -4,8 +4,8 @@ services:
       context: .
       tags:
         - loadbare/mr-wholesome:latest
-    image: loadbare/mr-wholesome:2.3.2
-    container_name: mr-wholesome-2.3.2
+    image: loadbare/mr-wholesome:2.3.3
+    container_name: mr-wholesome-2.3.3
     env_file: .env.prod
     restart: unless-stopped
     init: true

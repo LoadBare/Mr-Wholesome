@@ -4,7 +4,8 @@ import { stripIndents } from "common-tags";
 import { AttachmentBuilder, ChatInputCommandInteraction, EmbedBuilder } from "discord.js";
 import { and, eq } from "drizzle-orm";
 import * as schema from "../../db/schema.js";
-import { baseEmbed, ChannelIDs, database } from "../../lib/config.js";
+import { baseEmbed, database } from "../../lib/config.js";
+import { channelIDs } from "../../private/config.js";
 import { CommandHandler } from "../command.js";
 
 export class WritingCommandHandler extends CommandHandler {
@@ -18,7 +19,7 @@ export class WritingCommandHandler extends CommandHandler {
   }
 
   public async handle() {
-    const allowedChannelIDs = [ChannelIDs.BotSpam];
+    const allowedChannelIDs = [channelIDs.botSpam];
     if (!this.checkChannelEligibility(allowedChannelIDs)) return this.postChannelIneligibleMessage(allowedChannelIDs);
     await this.interaction.deferReply();
 

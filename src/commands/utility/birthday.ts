@@ -1,13 +1,14 @@
 import { stripIndents } from 'common-tags';
 import { EmbedBuilder } from 'discord.js';
 import * as schema from '../../db/schema.js';
-import { baseEmbed, ChannelIDs, database, escapeAllFormatting } from '../../lib/config.js';
+import { baseEmbed, database, escapeAllFormatting } from '../../lib/config.js';
+import { channelIDs } from '../../private/config.js';
 import { formatDate } from '../../lib/utilities.js';
 import { CommandHandler } from '../command.js';
 
 export class BirthdayCommandHandler extends CommandHandler {
   async handle() {
-    const allowedChannelIDs = [ChannelIDs.BotSpam];
+    const allowedChannelIDs = [channelIDs.botSpam];
     if (!this.checkChannelEligibility(allowedChannelIDs)) return this.postChannelIneligibleMessage(allowedChannelIDs);
     await this.interaction.deferReply();
 

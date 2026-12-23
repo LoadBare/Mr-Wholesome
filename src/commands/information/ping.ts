@@ -1,11 +1,12 @@
 import { stripIndents } from 'common-tags';
 import { EmbedBuilder, PartialGroupDMChannel } from 'discord.js';
-import { baseEmbed, ChannelIDs } from '../../lib/config.js';
+import { baseEmbed } from '../../lib/config.js';
+import { channelIDs } from '../../private/config.js';
 import { CommandHandler } from '../command.js';
 
 export class PingCommandHandler extends CommandHandler {
   async handle() {
-    const allowedChannelIDs = [ChannelIDs.BotSpam];
+    const allowedChannelIDs = [channelIDs.botSpam];
     if (!this.checkChannelEligibility(allowedChannelIDs) || this.interaction.channel instanceof PartialGroupDMChannel) return this.postChannelIneligibleMessage(allowedChannelIDs);
     await this.interaction.deferReply();
 

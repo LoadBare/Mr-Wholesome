@@ -1,9 +1,9 @@
-import { ChannelIDs } from '../../lib/config.js';
+import { channelIDs } from '../../private/config.js';
 import { CommandHandler } from '../command.js';
 
 export class DogCommandHandler extends CommandHandler {
   async handle() {
-    const allowedChannelIDs = [ChannelIDs.BotSpam, ChannelIDs.ComfyVibes];
+    const allowedChannelIDs = [channelIDs.botSpam, channelIDs.comfyVibes];
     if (!this.checkChannelEligibility(allowedChannelIDs)) return this.postChannelIneligibleMessage(allowedChannelIDs);
     await this.interaction.deferReply();
 

@@ -1,6 +1,7 @@
 import { AttachmentBuilder, Events, ForumChannel, Message } from 'discord.js';
 import { client } from '../../index.js';
-import { ChannelIDs, Emotes, EventHandler, UserIDs } from '../../lib/config.js';
+import { EventHandler } from '../../lib/config.js';
+import { channelIDs, emotes, userIDs } from '../../private/config.js';
 import MessageStatisticsHandler from '../../lib/message-statistics-handler.js';
 import RankingHandler from '../../lib/ranking-handler.js';
 import { channelIgnoresEvents, sleep, styleLog } from '../../lib/utilities.js';
@@ -41,13 +42,13 @@ class MessageCreateHandler extends EventHandler {
   // React with :akiaBonque: emoji and say "NO SORRY" if message contains "sorry" and sent by Akia
   private async bonkAkiaForSorry() {
     const messageContainsSorry = this.message.content.search(/[s]+[o]+[rw]+[y]+/mi) !== -1;
-    const authorIsAkia = this.message.author.id === UserIDs.Akialyne;
+    const authorIsAkia = this.message.author.id === userIDs.akialyne;
     if (!messageContainsSorry || !authorIsAkia) return;
 
-    await this.message.react(Emotes.Bonque)
+    await this.message.react(emotes.bonque)
       .then(() => styleLog(`Reacted with Bonque! [${this.message.url}]`, true, 'message-create.js'))
       .catch((e) => styleLog(`Error reacting to message! [${this.message.url}]`, false, 'message-create.js', e));
-    await this.message.reply(`NO SORRY ${Emotes.Bonque}`)
+    await this.message.reply(`NO SORRY ${emotes.bonque}`)
       .then(() => styleLog(`Replied with "NO SORRY"! [${this.message.url}]`, true, 'message-create.js'))
       .catch((e) => styleLog(`Error replying to message! [${this.message.url}]`, false, 'message-create.js', e));
   }
@@ -55,7 +56,7 @@ class MessageCreateHandler extends EventHandler {
   // Say "au chocolat?" if the message ends with "pain" and is sent in #🤡-memes-🤡
   private async painAuChocolat() {
     const messageEndsWithPain = this.message.content.search(/\bpain\W{0,}$/i) !== -1;
-    const channelIsMemes = this.message.channelId === ChannelIDs.Memes;
+    const channelIsMemes = this.message.channelId === channelIDs.memes;
     if (!messageEndsWithPain || !channelIsMemes) return;
 
     await this.message.reply('au chocolat?')
@@ -68,7 +69,7 @@ class MessageCreateHandler extends EventHandler {
     const messageContainsArson = this.message.content.search(/(?<!\S)[a]+[r]+[s]+[o]+[n]+/mi) !== -1;
     if (!messageContainsArson) return;
 
-    await this.message.react(Emotes.Arson)
+    await this.message.react(emotes.arson)
       .then(() => styleLog(`Reacted with Arson! [${this.message.url}]`, true, 'message-create.js'))
       .catch((e) => styleLog(`Error reacting to message! [${this.message.url}]`, false, 'message-create.js', e));
   }
@@ -116,8 +117,8 @@ class MessageCreateHandler extends EventHandler {
   }
 
   private async akiaSnoGif() {
-    const channelIsIRLStuff = this.message.channelId === ChannelIDs.IRLStuff;
-    const authorIsAkia = this.message.author.id === UserIDs.Akialyne;
+    const channelIsIRLStuff = this.message.channelId === channelIDs.irlStuff;
+    const authorIsAkia = this.message.author.id === userIDs.akialyne;
     const messageContainsSno = this.message.content.search(/[s]+[n]+[o]+/mi) !== -1;
     if (!(channelIsIRLStuff && authorIsAkia && messageContainsSno)) return;
 
